@@ -1,0 +1,57 @@
+import Link from "next/link";
+import { CaseItem } from "./case-item";
+import { Message } from "./message";
+import { readCases, type Tab } from "@/lib/api";
+
+const TABS: { tab: Tab; name: string; empty: string }[] = [
+  { tab: "waiting", name: "Waiting", empty: "No case is waiting for a decision." },
+  {
+    tab: "clean",
+    name: "Clean, contract not checked",
+    empty: "No clean case is waiting for approval.",
+  },
+  { tab: "done", name: "Done", empty: "No case is decided yet." },
+];
+
+export default async function Page({ searchParams }: PageProps<"/">) {
+  const asked = (await searchParams).tab;
+  const answer = await readCases();
+  if (!answer.ok) {
+    return (
+      <p className="problem">
+        <Message text={answer.message} />
+      </p>
+    );
+  }
+  if (answer.data.length === 0) {
+    return (
+      <p>
+        <Message text="No cases are saved yet. Run `invoice-agent process` first." />
+      </p>
+    );
+  }
+  const current = TABS.find(({ tab }) => tab === asked) ?? TABS[0];
+  const rows = answer.data.filter((row) => row.tab === current.tab);
+  return (
+    <>
+      <h1 className="hidden">Cases</h1>
+      <nav className="tabs" aria-label="Cases">
+        {TABS.map(({ tab, name }) => (
+          <Link
+            key={tab}
+            href={tab === "waiting" ? "/" : `/?tab=${tab}`}
+            aria-current={tab === current.tab ? "page" : undefined}
+          >
+            {`${name} (${answer.data.filter((row) => row.tab === tab).length})`}
+          </Link>
+        ))}
+      </nav>
+      {rows.length === 0 && <p>{current.empty}</p>}
+      <ul className="cases">
+        {rows.map((row) => (
+          <CaseItem key={row.case_id} row={row} />
+        ))}
+      </ul>
+    </>
+  );
+}
