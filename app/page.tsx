@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CaseItem } from "./case-item";
+import { CleanList } from "./clean-list";
 import { Message } from "./message";
 import { readCases, type Tab } from "@/lib/api";
 
@@ -47,11 +48,15 @@ export default async function Page({ searchParams }: PageProps<"/">) {
         ))}
       </nav>
       {rows.length === 0 && <p>{current.empty}</p>}
-      <ul className="cases">
-        {rows.map((row) => (
-          <CaseItem key={row.case_id} row={row} />
-        ))}
-      </ul>
+      {current.tab === "clean" ? (
+        <CleanList rows={rows} />
+      ) : (
+        <ul className="cases">
+          {rows.map((row) => (
+            <CaseItem key={row.case_id} row={row} />
+          ))}
+        </ul>
+      )}
     </>
   );
 }

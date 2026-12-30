@@ -1,9 +1,13 @@
-/** Reads from the review server. Only the Next.js server uses this; the browser needs its types. */
+/** Talks to the review server. Only the Next.js server uses this; the browser needs its types. */
 import { connection } from "next/server";
 
 const SERVER = process.env.INVOICE_API_URL ?? "http://127.0.0.1:8000";
 const OFF =
   "The server is not running. Start it with `invoice-agent-server`, then reload the page.";
+
+const NO_ANSWER =
+  "The server did not answer, so the decision may or may not have been saved. " +
+  "Check that `invoice-agent-server` is running, then reload the page.";
 
 export type Answer<T> = { ok: true; data: T } | { ok: false; status: number; message: string };
 
@@ -54,16 +58,33 @@ export async function readInvoice(id: string): Promise<Response> {
   return response;
 }
 
+export async function sendDecision(
+  id: string,
+  action: Action,
+  body: object,
+): Promise<Answer<{ status: string; message: string }>> {
+  const response = await fetch(`${SERVER}/api/cases/${encodeURIComponent(id)}/${action}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  }).catch(() => null);
+  return toAnswer(response, NO_ANSWER);
+}
+
 async function read<T>(path: string): Promise<Answer<T>> {
-  const response = await get(path);
-  if (response === null) return { ok: false, status: 0, message: OFF };
+  return toAnswer(await get(path), OFF);
+}
+
+async function toAnswer<T>(response: Response | null, noAnswer: string): Promise<Answer<T>> {
+  if (response === null) return { ok: false, status: 0, message: noAnswer };
   if (!response.ok) {
     return { ok: false, status: response.status, message: await refusal(response) };
   }
   try {
     return { ok: true, data: await response.json() };
   } catch {
-    return { ok: false, status: 0, message: OFF };
+    return { ok: false, status: 0, message: noAnswer };
   }
 }
 
