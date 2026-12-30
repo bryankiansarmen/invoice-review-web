@@ -9,7 +9,7 @@ permissions:
 
 env:
   # The version of the server that the browser tests use.
-  AGENT_COMMIT: f5f9f0c5254ca08dc68e66e1a839dc6b13e6355e
+  AGENT_COMMIT: e5a8534c84f59129369d8f83b7f6d4f49294b1ad
 
 jobs:
   test:
@@ -58,3 +58,4 @@ jobs:
       - run: npm run lint
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - run: docker build .
