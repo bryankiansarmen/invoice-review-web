@@ -15,6 +15,8 @@ export type Tab = "waiting" | "clean" | "done";
 export type Action = "approve" | "edit" | "reject";
 export type Status = "waiting" | "outdated" | "posted" | "closed" | "rejected";
 export type Clause = { clause_id: string; text: string };
+// `note` is for the reviewer, not the supplier.
+export type Email = { subject: string; body: string; note: string };
 
 export type CaseRow = {
   case_id: string;
@@ -40,6 +42,7 @@ export type CaseView = {
   reason: string;
   contract: { contract_id: string; supplier_id: string; clauses: Clause[] };
   decision: { action: string; amount: string | null; reason: string; reviewer: string } | null;
+  email: Email | null;
   log: string[];
 };
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Decide } from "./decide";
+import { EmailDraft } from "./email";
 import { Amount, Notes } from "@/app/case-item";
 import { Message } from "@/app/message";
 import { readCase } from "@/lib/api";
@@ -107,6 +108,8 @@ export default async function Page({ params }: PageProps<"/cases/[id]">) {
           {decision.reason && <p className="written">{decision.reason}</p>}
         </section>
       )}
+
+      {view.email && <EmailDraft email={view.email} />}
 
       <section>
         <h2>Log</h2>
