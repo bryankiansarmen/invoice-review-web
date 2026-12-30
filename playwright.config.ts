@@ -1,9 +1,12 @@
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
-const root = path.resolve(__dirname, "..");
+// The tests start the real server, which is in the invoice-exception-agent repository.
+const agent = path.resolve(
+  process.env.INVOICE_AGENT_DIR ?? path.join(__dirname, "..", "invoice-exception-agent"),
+);
 const venv = process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python";
-const python = process.env.PYTHON ?? path.join(root, venv);
+const python = process.env.PYTHON ?? path.join(agent, venv);
 
 export default defineConfig({
   testDir: "tests",
@@ -20,7 +23,7 @@ export default defineConfig({
   // Never reuse a running program, because it could show real cases.
   webServer: [
     {
-      command: `"${python}" "${path.join(root, "tests", "browser_server.py")}"`,
+      command: `"${python}" "${path.join(agent, "tests", "browser_server.py")}"`,
       url: "http://127.0.0.1:8017/api/cases",
       reuseExistingServer: false,
     },
