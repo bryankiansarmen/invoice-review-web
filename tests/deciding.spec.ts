@@ -10,13 +10,13 @@ test("approve, edit and reject", async ({ page }) => {
   await page.goto("/cases/case-002");
   await page.getByText("Edit amount").click();
   await page.getByLabel("Amount").fill("1,000.50");
-  await page.getByLabel("Reason").first().fill("Agreed by phone.");
+  await page.getByLabel("Reason (required)").first().fill("Agreed by phone.");
   await page.getByRole("button", { name: "Post this amount" }).click();
   await expect(page.getByRole("status")).toHaveText("case-002: posted PHP 1,000.50");
 
   await page.goto("/cases/case-003");
   await page.getByText("Reject", { exact: true }).click();
-  await page.getByLabel("Reason").last().fill("Not ours.");
+  await page.getByLabel("Reason (required)").last().fill("Not ours.");
   await page.getByRole("button", { name: "Reject invoice" }).click();
   await expect(page.getByRole("status")).toHaveText("case-003: rejected, nothing was posted");
 
@@ -51,11 +51,11 @@ test("a refused edit keeps what was typed", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Approve" })).toHaveCount(0);
   await page.getByText("Edit amount").click();
   await page.getByLabel("Amount").fill("1000.5");
-  await page.getByLabel("Reason").first().fill("Agreed by phone.");
+  await page.getByLabel("Reason (required)").first().fill("Agreed by phone.");
   await page.getByRole("button", { name: "Post this amount" }).click();
   await expect(page.getByRole("status")).toContainText("Write it like 1,000.50.");
   await expect(page.getByLabel("Amount")).toHaveValue("1000.5");
-  await expect(page.getByLabel("Reason").first()).toHaveValue("Agreed by phone.");
+  await expect(page.getByLabel("Reason (required)").first()).toHaveValue("Agreed by phone.");
 });
 
 test("an unreadable invoice can only be rejected", async ({ page }) => {
@@ -69,10 +69,10 @@ test("a refused edit does not fill in the reason for a rejection", async ({ page
   await page.goto("/cases/case-009");
   await page.getByText("Edit amount").click();
   await page.getByLabel("Amount").fill("1000.5");
-  await page.getByLabel("Reason").first().fill("Agreed by phone.");
+  await page.getByLabel("Reason (required)").first().fill("Agreed by phone.");
   await page.getByRole("button", { name: "Post this amount" }).click();
   await expect(page.getByRole("status")).toContainText("Write it like 1,000.50.");
-  await expect(page.getByLabel("Reason").last()).toHaveValue("");
+  await expect(page.getByLabel("Reason (required)").last()).toHaveValue("");
 });
 
 test("a decision without an answer is not called unsaved", async ({ page, request }) => {

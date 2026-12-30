@@ -25,7 +25,7 @@ export function Decide({ view }: { view: CaseView }) {
               <input name="amount" defaultValue={state.amount} autoComplete="off" />
             </label>
             <label>
-              Reason
+              Reason (required)
               <textarea name="reason" rows={3} defaultValue={reason("edit")} />
             </label>
             <button disabled={sending}>Post this amount</button>
@@ -37,7 +37,7 @@ export function Decide({ view }: { view: CaseView }) {
           <summary>Reject</summary>
           <DecisionForm row={row} action="reject" send={send}>
             <label>
-              Reason
+              Reason (required)
               <textarea name="reason" rows={3} defaultValue={reason("reject")} />
             </label>
             <button disabled={sending}>Reject invoice</button>
