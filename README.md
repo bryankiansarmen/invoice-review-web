@@ -17,14 +17,17 @@ The page has three tabs:
 If less than the billed total was approved, or the invoice was rejected, the case also shows a draft email
 to the supplier, with a copy button. The page never sends it.
 
-Nobody signs in, so the page can only be opened on the computer it runs on. Don't put it online as it is.
+**[Try the demo](https://invoice-exception-agent.vercel.app).** All data is made up.
+
+Nobody signs in, so the page can only be opened on the computer it runs on. Don't put it online without
+[demo mode](#as-a-public-demo).
 
 ## Setup
 
 The simplest way is Docker Compose in invoice-exception-agent, which builds and starts this page with
 everything it needs. The steps below run the page without Docker.
 
-You need Node.js 20.9 or later. First set up invoice-exception-agent, save some cases with
+You need Node.js 24. First set up invoice-exception-agent, save some cases with
 `invoice-agent process`, and start `invoice-agent-server`. Its README explains each step.
 
 Then, in this folder:
@@ -39,6 +42,23 @@ Open http://127.0.0.1:3000.
 
 The page looks for the server at `http://127.0.0.1:8000`. For another address, set `INVOICE_API_URL` before
 `npm start`.
+
+### As a public demo
+
+[The demo](https://invoice-exception-agent.vercel.app) is this page in demo mode, which is off by default. Each
+visitor presses Start and gets a private copy of 8 made-up cases for 24 hours. The README of
+[invoice-exception-agent](https://github.com/bryankiansarmen/invoice-exception-agent#try-it) says more about it.
+
+Demo mode needs the demo server from that repository, not `invoice-agent-server`, and these settings:
+
+| Variable | Use |
+| --- | --- |
+| `INVOICE_API_URL` | The address of the demo server, with no slash at the end |
+| `DEMO_ORIGIN` | The address of this page, such as `https://example.com`. Changes sent from other sites are refused |
+| `DEMO_SECRET` | The same value as on the demo server. It never reaches the browser |
+
+The page must use HTTPS, because the cookie that holds the visitor's copy needs it. `vercel.json` sets the region
+for Vercel.
 
 ## Tests
 
