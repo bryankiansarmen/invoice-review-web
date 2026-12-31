@@ -245,6 +245,18 @@ blockquote {
   white-space: pre-line;
 }
 
+.email .written {
+  padding: 0.75rem 1rem;
+  background: var(--pad);
+}
+
+.copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -294,6 +306,13 @@ label {
   display: grid;
   width: 100%;
   max-width: 28rem;
+}
+
+.hint {
+  max-width: 28rem;
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.875rem;
 }
 
 input,

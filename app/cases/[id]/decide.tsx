@@ -26,8 +26,16 @@ export function Decide({ view }: { view: CaseView }) {
             </label>
             <label>
               Reason (required)
-              <textarea name="reason" rows={3} defaultValue={reason("edit")} />
+              <textarea
+                name="reason"
+                rows={3}
+                defaultValue={reason("edit")}
+                aria-describedby="edit-hint"
+              />
             </label>
+            <p id="edit-hint" className="hint">
+              If you approve less than was billed, this goes in the draft email to the supplier.
+            </p>
             <button disabled={sending}>Post this amount</button>
           </DecisionForm>
         </details>
@@ -38,8 +46,16 @@ export function Decide({ view }: { view: CaseView }) {
           <DecisionForm row={row} action="reject" send={send}>
             <label>
               Reason (required)
-              <textarea name="reason" rows={3} defaultValue={reason("reject")} />
+              <textarea
+                name="reason"
+                rows={3}
+                defaultValue={reason("reject")}
+                aria-describedby="reject-hint"
+              />
             </label>
+            <p id="reject-hint" className="hint">
+              This goes in the draft email to the supplier.
+            </p>
             <button disabled={sending}>Reject invoice</button>
           </DecisionForm>
         </details>

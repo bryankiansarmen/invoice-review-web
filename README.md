@@ -14,9 +14,15 @@ The page has three tabs:
 - **Clean, contract not checked:** invoices that match their records. They can be approved from the list.
 - **Done:** the cases that are posted, closed or rejected.
 
+If less than the billed total was approved, or the invoice was rejected, the case also shows a draft email
+to the supplier, with a copy button. The page never sends it.
+
 Nobody signs in, so the page can only be opened on the computer it runs on. Don't put it online as it is.
 
 ## Setup
+
+The simplest way is Docker Compose in invoice-exception-agent, which builds and starts this page with
+everything it needs. The steps below run the page without Docker.
 
 You need Node.js 20.9 or later. First set up invoice-exception-agent, save some cases with
 `invoice-agent process`, and start `invoice-agent-server`. Its README explains each step.
@@ -40,7 +46,8 @@ The browser tests start the real server with test cases, in a database of their 
 
 - invoice-exception-agent in a folder next to this one, installed in its `.venv`. For another place, set
   `INVOICE_AGENT_DIR` to its full path. For another Python, set `PYTHON`.
-- its PostgreSQL database running, with the address in `TEST_DATABASE_URL`. In PowerShell:
+- its PostgreSQL database running (`docker compose up -d --wait db` in its folder), with the
+  address in `TEST_DATABASE_URL`. In PowerShell:
 
 ```
 $env:TEST_DATABASE_URL = "postgresql://postgres:postgres@127.0.0.1:5433/postgres"
