@@ -9,7 +9,12 @@ import { COPY_COOKIE, COPY_HOURS, demo } from "@/lib/demo";
 /** Both return a message if there is no new copy. */
 export async function start(): Promise<string> {
   // Someone who pressed Start in another tab keeps that copy.
-  if (demo() && (await readCases()).ok) redirect("/");
+  if (demo()) {
+    const answer = await readCases();
+    if (answer.ok) redirect("/");
+    // The copy may still be there, so a new one must not replace it.
+    if (answer.status !== 410) return answer.message;
+  }
   return startAgain();
 }
 

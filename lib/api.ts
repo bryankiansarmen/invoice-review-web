@@ -81,7 +81,9 @@ export async function sendDecision(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  return toAnswer(response, demo() ? DEMO_NO_ANSWER : NO_ANSWER);
+  if (!demo()) return toAnswer(response, NO_ANSWER);
+  // The demo's server can fail after it saved a decision.
+  return toAnswer(response && response.status < 500 ? response : null, DEMO_NO_ANSWER);
 }
 
 /** The ID of the visitor's copy of the demo. The copy itself may have ended. */

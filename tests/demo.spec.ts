@@ -1,4 +1,4 @@
-import { createServer } from "node:http";
+import { createServer, type RequestListener } from "node:http";
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 
 const DEMO = "http://127.0.0.1:3019";
@@ -25,6 +25,18 @@ async function copyCookie(context: BrowserContext) {
 /** As if the copy was removed: the browser has an ID that the server does not know. */
 async function endCopy(context: BrowserContext) {
   await context.addCookies([{ ...(await copyCookie(context)), value: "f".repeat(32) }]);
+}
+
+/** Answers for DEMO_WITHOUT_SERVER while the test runs. */
+async function withServer(answers: RequestListener, run: () => Promise<void>) {
+  const server = createServer(answers);
+  await new Promise<void>((ready) => server.listen(8019, "127.0.0.1", ready));
+  try {
+    await run();
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
 }
 
 test("the start screen makes no copy", async ({ page, context }) => {
@@ -156,19 +168,57 @@ test("a double click on Start sends it once", async ({ page }) => {
 
 test("a busy demo says so", async ({ page }) => {
   const detail = "The demo is busy: too many people are trying it. Try again later.";
-  const server = createServer((_, answer) => {
+  const busy: RequestListener = (_, answer) => {
     answer.writeHead(503, { "Content-Type": "application/json" }).end(JSON.stringify({ detail }));
-  });
-  await new Promise<void>((ready) => server.listen(8019, "127.0.0.1", ready));
-  try {
+  };
+  await withServer(busy, async () => {
     await page.goto(DEMO_WITHOUT_SERVER);
     await startButton(page).click();
     await expect(page.getByRole("status")).toHaveText(detail);
     await expect(startButton(page)).toBeEnabled();
-  } finally {
-    server.close();
-    server.closeAllConnections();
-  }
+  });
+});
+
+test("Start keeps the old copy when the server cannot say if it ended", async ({
+  page,
+  context,
+}) => {
+  await page.goto(DEMO_WITHOUT_SERVER);
+  const other = await context.newPage();
+  await start(other);
+  const { value } = await copyCookie(context);
+  const failing: RequestListener = (asked, answer) => {
+    const [status, body] =
+      asked.method === "POST" ? [201, { copy_id: "a".repeat(32) }] : [503, { detail: OFF }];
+    answer.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
+  };
+  await withServer(failing, async () => {
+    await startButton(page).click();
+    await expect(page.getByRole("status")).toHaveText(OFF);
+    expect((await copyCookie(context)).value).toBe(value);
+  });
+});
+
+test("a decision that failed on the server may have been saved", async ({ page }) => {
+  await start(page);
+  const failing: RequestListener = async (asked, answer) => {
+    const json = { "Content-Type": "application/json" };
+    if (asked.method === "POST") {
+      answer.writeHead(503, json).end(JSON.stringify({ detail: OFF }));
+      return;
+    }
+    const headers = {
+      "X-Demo-Secret": String(asked.headers["x-demo-secret"]),
+      "X-Demo-Copy": String(asked.headers["x-demo-copy"]),
+    };
+    const real = await fetch(`http://127.0.0.1:8018${asked.url}`, { headers });
+    answer.writeHead(real.status, json).end(await real.text());
+  };
+  await withServer(failing, async () => {
+    await page.goto(`${DEMO_WITHOUT_SERVER}/cases/case-047`);
+    await page.getByRole("button", { name: "Approve" }).click();
+    await expect(page.getByRole("status")).toContainText("may or may not have been saved");
+  });
 });
 
 test("the attack has a note above the AI's reason", async ({ page }) => {
