@@ -2,7 +2,9 @@ import Link from "next/link";
 import { CaseItem } from "./case-item";
 import { CleanList } from "./clean-list";
 import { Message } from "./message";
-import { readCases, type Tab } from "@/lib/api";
+import { OwnCopy, Start } from "./start";
+import { copyId, readCases, type Tab } from "@/lib/api";
+import { demo, ENDED } from "@/lib/demo";
 
 const TABS: { tab: Tab; name: string; empty: string }[] = [
   { tab: "waiting", name: "Waiting", empty: "No case is waiting for a decision." },
@@ -15,8 +17,12 @@ const TABS: { tab: Tab; name: string; empty: string }[] = [
 ];
 
 export default async function Page({ searchParams }: PageProps<"/">) {
-  const asked = (await searchParams).tab;
+  const { tab: asked, ended } = await searchParams;
   const answer = await readCases();
+  if (!answer.ok && answer.status === 410) {
+    // A first visit has no copy that could have ended.
+    return <Start message={ended || (await copyId()) ? ENDED : ""} />;
+  }
   if (!answer.ok) {
     return (
       <p className="problem">
@@ -36,6 +42,7 @@ export default async function Page({ searchParams }: PageProps<"/">) {
   return (
     <>
       <h1 className="hidden">Cases</h1>
+      {demo() && <OwnCopy />}
       <nav className="tabs" aria-label="Cases">
         {TABS.map(({ tab, name }) => (
           <Link

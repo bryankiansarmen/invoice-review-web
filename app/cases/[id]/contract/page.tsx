@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Message } from "@/app/message";
 import { readCase } from "@/lib/api";
 
@@ -11,6 +11,7 @@ export default async function Page({ params }: PageProps<"/cases/[id]/contract">
   const answer = await readCase(id);
   if (!answer.ok) {
     if (answer.status === 404) notFound();
+    if (answer.status === 410) redirect("/");
     return (
       <p className="problem">
         <Message text={answer.message} />

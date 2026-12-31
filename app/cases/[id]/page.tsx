@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Decide } from "./decide";
 import { EmailDraft } from "./email";
 import { Amount, Notes } from "@/app/case-item";
 import { Message } from "@/app/message";
 import { readCase } from "@/lib/api";
+import { demo } from "@/lib/demo";
 
 export async function generateMetadata({ params }: PageProps<"/cases/[id]">): Promise<Metadata> {
   return { title: (await params).id };
@@ -16,6 +17,7 @@ export default async function Page({ params }: PageProps<"/cases/[id]">) {
   const answer = await readCase(id);
   if (!answer.ok) {
     if (answer.status === 404) notFound();
+    if (answer.status === 410) redirect("/");
     return (
       <p className="problem">
         <Message text={answer.message} />
@@ -64,7 +66,12 @@ export default async function Page({ params }: PageProps<"/cases/[id]">) {
           <tbody>
             {view.differences.map((difference, index) => (
               <tr key={index}>
-                <th scope="row">{difference.label}</th>
+                <th scope="row">
+                  {difference.label}
+                  {difference.label_copied && (
+                    <span className="source"> Copied from the invoice</span>
+                  )}
+                </th>
                 <td>{difference.billed}</td>
                 <td>{difference.allowed}</td>
               </tr>
@@ -84,9 +91,15 @@ export default async function Page({ params }: PageProps<"/cases/[id]">) {
           ))}
         </details>
       )}
+      {view.note && (
+        <p role="note" className="about">
+          {view.note} <Link href={`/cases/${row.case_id}/contract`}>Read the contract</Link>
+        </p>
+      )}
       {view.reason && (
         <p className="written">
           <b>Why:</b> <span>{view.reason}</span>
+          {view.clause_title && <span className="source"> Written by the AI, not checked</span>}
         </p>
       )}
       <p className="links">
@@ -96,7 +109,7 @@ export default async function Page({ params }: PageProps<"/cases/[id]">) {
         <Link href={`/cases/${row.case_id}/contract`}>Whole contract</Link>
       </p>
 
-      <Decide view={view} />
+      <Decide view={view} demo={demo() !== null} />
 
       {decision && (
         <section>
