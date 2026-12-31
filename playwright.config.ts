@@ -8,6 +8,21 @@ const agent = path.resolve(
 const venv = process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python";
 const python = process.env.PYTHON ?? path.join(agent, venv);
 
+function demoPage(port: number, server: number) {
+  const origin = `http://127.0.0.1:${port}`;
+  return {
+    command: `npx next start -H 127.0.0.1 -p ${port}`,
+    url: origin,
+    env: {
+      INVOICE_API_URL: `http://127.0.0.1:${server}`,
+      DEMO_ORIGIN: origin,
+      // The test server has the same one. The real one exists only in the hosts' settings.
+      DEMO_SECRET: "page-secret-for-tests-only-000000",
+    },
+    reuseExistingServer: false,
+  };
+}
+
 export default defineConfig({
   testDir: "tests",
   // The tests share one database, and a decision is final.
@@ -34,11 +49,19 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      // Nothing listens on 8018.
-      command: "npx next start -H 127.0.0.1 -p 3018",
-      url: "http://127.0.0.1:3018",
-      env: { INVOICE_API_URL: "http://127.0.0.1:8018" },
+      command: `"${python}" "${path.join(agent, "tests", "demo_browser_server.py")}"`,
+      // It refuses this request, which shows that it runs.
+      url: "http://127.0.0.1:8018/api/cases",
       reuseExistingServer: false,
     },
+    {
+      // Nothing listens on 8019, except while a test does.
+      command: "npx next start -H 127.0.0.1 -p 3018",
+      url: "http://127.0.0.1:3018",
+      env: { INVOICE_API_URL: "http://127.0.0.1:8019" },
+      reuseExistingServer: false,
+    },
+    demoPage(3019, 8018),
+    demoPage(3020, 8019),
   ],
 });

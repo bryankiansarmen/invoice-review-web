@@ -228,6 +228,29 @@ th:first-child {
   font-size: 0.875rem;
 }
 
+/* What the demo says about itself. */
+.own-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--pad);
+}
+
+.plain {
+  padding: 0.25rem 0.75rem;
+  color: var(--green);
+  background: white;
+}
+
+.about {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--green);
+  background: var(--pad);
+}
+
 .clause {
   margin-bottom: 0.25rem;
   font-weight: 600;
