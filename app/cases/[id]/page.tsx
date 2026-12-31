@@ -64,7 +64,12 @@ export default async function Page({ params }: PageProps<"/cases/[id]">) {
           <tbody>
             {view.differences.map((difference, index) => (
               <tr key={index}>
-                <th scope="row">{difference.label}</th>
+                <th scope="row">
+                  {difference.label}
+                  {difference.label_copied && (
+                    <span className="source"> Copied from the invoice</span>
+                  )}
+                </th>
                 <td>{difference.billed}</td>
                 <td>{difference.allowed}</td>
               </tr>
@@ -87,6 +92,7 @@ export default async function Page({ params }: PageProps<"/cases/[id]">) {
       {view.reason && (
         <p className="written">
           <b>Why:</b> <span>{view.reason}</span>
+          {view.clause_title && <span className="source"> Written by the AI, not checked</span>}
         </p>
       )}
       <p className="links">

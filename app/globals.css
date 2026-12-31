@@ -221,6 +221,13 @@ th:first-child {
   text-align: left;
 }
 
+/* Who wrote a text that this program did not write. */
+.source {
+  display: block;
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
 .clause {
   margin-bottom: 0.25rem;
   font-weight: 600;

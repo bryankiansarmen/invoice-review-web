@@ -36,7 +36,9 @@ export type CaseRow = {
 export type CaseView = {
   row: CaseRow;
   actions: Action[];
-  differences: { label: string; billed: string; allowed: string }[];
+  // `label_copied` is true for the name of a charge, which the supplier chose.
+  differences: { label: string; label_copied: boolean; billed: string; allowed: string }[];
+  // Null if the AI did not write the reason.
   clause_title: string | null;
   clauses: Clause[];
   reason: string;

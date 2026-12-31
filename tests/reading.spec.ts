@@ -57,3 +57,17 @@ test("other websites are refused", async ({ request }) => {
     expect((await request.post("/cases/case-001", { headers: { Origin } })).status()).toBe(403);
   expect((await request.get("/")).headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
 });
+
+test("text that nobody here wrote is labelled", async ({ page }) => {
+  await page.goto("/cases/case-001");
+  const why = page.getByText("<b>Capped</b> by 6.3.").locator("..");
+  await expect(why).toContainText("Written by the AI, not checked");
+  await expect(page.getByRole("rowheader", { name: "Freight" })).toContainText("Copied from the invoice");
+  await expect(page.getByRole("rowheader", { name: "Unit price SKU-1" })).toHaveText("Unit price SKU-1");
+});
+
+test("a reason that code wrote has no AI label", async ({ page }) => {
+  await page.goto("/cases/case-009");
+  await expect(page.getByText("The invoice lists SKU-1 more than once.").first()).toBeVisible();
+  await expect(page.getByText("Written by the AI")).toHaveCount(0);
+});
