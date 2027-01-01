@@ -9,7 +9,7 @@ permissions:
 
 env:
   # The version of the server that the browser tests use.
-  AGENT_COMMIT: 76daa5152e3fb86b837aed72643d98b4b5983077
+  AGENT_COMMIT: 2b706ba31b888a0370c24fd2fb763ae130457046
 
 jobs:
   test:
