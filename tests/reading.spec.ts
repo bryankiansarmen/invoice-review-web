@@ -102,3 +102,20 @@ test("a case without steps has no empty section", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "case-002" })).toBeVisible();
   await expect(page.getByText("What the agent looked up")).toHaveCount(0);
 });
+
+test("a case for a person shows what the agent looked up", async ({ page }) => {
+  await page.goto("/cases/case-010");
+  await expect(page.getByText("The model gave no usable answer.").first()).toBeVisible();
+  await expect(page.getByText("Show clause")).toHaveCount(0);
+  const section = page.getByRole("group").filter({ hasText: "What the agent looked up" });
+  await section.getByText("What the agent looked up (3)", { exact: true }).click();
+  const [order, receipt, missing] = await section.getByRole("listitem").all();
+  // A reviewer reads these, so they are words and not JSON. None of it is HTML.
+  await expect(order).toContainText("Order PO-1 from supplier SUP-01, 2026-02-01");
+  await expect(order).toContainText("SKU-1 <i>Bolts</i>: 10 at PHP 90.00");
+  await expect(receipt).toContainText("Receipt for order PO-1, 2026-02-15");
+  await expect(receipt).toContainText("SKU-1: 10");
+  await expect(missing.getByText('"<u>99</u>"', { exact: true })).toBeVisible();
+  await expect(missing).toContainText("No clause <u>99</u>.");
+  await expect(section.locator("i, u")).toHaveCount(0);
+});
