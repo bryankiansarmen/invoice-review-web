@@ -21,7 +21,7 @@ export type Tab = "waiting" | "clean" | "done";
 export type Action = "approve" | "edit" | "reject";
 export type Status = "waiting" | "outdated" | "posted" | "closed" | "rejected";
 export type Clause = { clause_id: string; text: string };
-// `text` is set if there are no clauses: an error, or that nothing was found.
+// `text` is set if there are no clauses: orders, receipts, an error, or that nothing was found.
 export type Step = { tool: string; asked: string; clauses: Clause[]; text: string };
 // `note` is for the reviewer, not the supplier.
 export type Email = { subject: string; body: string; note: string };
