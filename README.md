@@ -10,7 +10,8 @@ server for everything it shows, and the server decides whether a decision is all
 The page has three tabs:
 
 - **Waiting:** the exceptions. Each one opens with the billed and proposed amounts, the reason, the
-  contract clause, the invoice PDF and the log.
+  contract clause, the invoice PDF and the log. If the search agent handled the case, it also shows what
+  the agent looked up.
 - **Clean, contract not checked:** invoices that match their records. They can be approved from the list.
 - **Done:** the cases that are posted, closed or rejected.
 

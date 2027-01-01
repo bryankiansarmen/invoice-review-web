@@ -13,9 +13,10 @@ test("a case shows what the decision needs", async ({ page, request }) => {
   await expect(page.getByRole("heading", { name: "case-001" })).toBeVisible();
   for (const text of ["Charge differs", "PHP 1,120.00", "PHP 1,008.00", "Clause 6.3, as changed by Amendment 2"])
     await expect(page.getByText(text).first()).toBeVisible();
-  await page.getByText("Show clause").click();
-  await expect(page.getByText("Freight is owed up to a cap.")).toBeVisible();
-  await expect(page.getByText("In 6.3, the cap is PHP 44.00.")).toBeVisible();
+  const clause = page.getByRole("group").filter({ hasText: "Show clause" });
+  await clause.getByText("Show clause").click();
+  await expect(clause.getByText("Freight is owed up to a cap.")).toBeVisible();
+  await expect(clause.getByText("In 6.3, the cap is PHP 44.00.")).toBeVisible();
   const pdf = await request.get("/cases/case-001/invoice.pdf");
   expect(pdf.headers()["content-type"]).toBe("application/pdf");
   expect((await pdf.body()).subarray(0, 4).toString()).toBe("%PDF");
@@ -70,4 +71,34 @@ test("a reason that code wrote has no AI label", async ({ page }) => {
   await page.goto("/cases/case-009");
   await expect(page.getByText("The invoice lists SKU-1 more than once.").first()).toBeVisible();
   await expect(page.getByText("Written by the AI")).toHaveCount(0);
+});
+
+test("a case shows what the agent looked up", async ({ page }) => {
+  await page.goto("/cases/case-001");
+  const section = page.getByRole("group").filter({ hasText: "What the agent looked up" });
+  const title = section.getByText("What the agent looked up (3)", { exact: true });
+  await expect(title).toBeVisible();
+  await expect(section.getByText("In 6.3, the cap is PHP 44.00.")).toBeHidden();
+  await title.click();
+  const [fuel, diesel, missing] = await section.getByRole("listitem").all();
+  for (const text of ["search_contract", '"fuel surcharge"', "6.3", "A2.1", "In 6.3, the cap is PHP 44.00."])
+    await expect(fuel.getByText(text, { exact: true })).toBeVisible();
+  await expect(diesel).toContainText('"diesel"');
+  await expect(diesel).toContainText("Nothing found.");
+  await expect(missing).toContainText("get_clause");
+  await expect(missing).toContainText("No clause 99.");
+});
+
+test("text that the agent looked up is never HTML", async ({ page }) => {
+  await page.goto("/cases/case-001");
+  const section = page.getByRole("group").filter({ hasText: "What the agent looked up" });
+  await section.getByText("What the agent looked up (3)", { exact: true }).click();
+  await expect(section.getByText('<b>Fuel</b> <a href="https://example.com">link</a>')).toBeVisible();
+  await expect(section.getByRole("link")).toHaveCount(0);
+});
+
+test("a case without steps has no empty section", async ({ page }) => {
+  await page.goto("/cases/case-002");
+  await expect(page.getByRole("heading", { name: "case-002" })).toBeVisible();
+  await expect(page.getByText("What the agent looked up")).toHaveCount(0);
 });

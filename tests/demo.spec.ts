@@ -284,3 +284,36 @@ test("without demo mode there is nothing of the demo", async ({ page, context })
   await expect(page.getByText("personal information")).toHaveCount(0);
   expect(await context.cookies()).toEqual([]);
 });
+
+test("one case shows what the agent looked up", async ({ page }) => {
+  await start(page);
+  await page.goto(`${DEMO}/cases/case-001`);
+  await expect(page.getByRole("note")).toContainText("The search agent handled this case.");
+  await page.getByText("What the agent looked up (3)", { exact: true }).click();
+  await expect(page.getByText('"fuel surcharge"', { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByRole("status")).toContainText("case-001: posted");
+  await expect(page.getByRole("status")).toContainText("PHP 4,843,328.00");
+  await page.goto(`${DEMO}/cases/case-047`);
+  await expect(page.getByText("Why:")).toBeVisible();
+  await expect(page.getByText("What the agent looked up")).toHaveCount(0);
+});
+
+test("a copy from before the steps still opens", async ({ page }) => {
+  await start(page);
+  const older: RequestListener = async (asked, answer) => {
+    const headers = {
+      "X-Demo-Secret": String(asked.headers["x-demo-secret"]),
+      "X-Demo-Copy": String(asked.headers["x-demo-copy"]),
+    };
+    const real = await fetch(`http://127.0.0.1:8018${asked.url}`, { headers });
+    const view = await real.json();
+    delete view.steps;
+    answer.writeHead(real.status, { "Content-Type": "application/json" }).end(JSON.stringify(view));
+  };
+  await withServer(older, async () => {
+    await page.goto(`${DEMO_WITHOUT_SERVER}/cases/case-001`);
+    await expect(page.getByText("Why:")).toBeVisible();
+    await expect(page.getByText("What the agent looked up")).toHaveCount(0);
+  });
+});

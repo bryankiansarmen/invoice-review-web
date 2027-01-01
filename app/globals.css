@@ -271,6 +271,15 @@ blockquote {
   white-space: pre-line;
 }
 
+.steps {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+}
+
+.steps li {
+  margin-bottom: 1rem;
+}
+
 .written {
   white-space: pre-line;
 }
