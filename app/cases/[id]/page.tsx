@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Decide } from "./decide";
 import { EmailDraft } from "./email";
+import { Steps } from "./steps";
 import { Amount, Notes } from "@/app/case-item";
 import { Message } from "@/app/message";
 import { readCase } from "@/lib/api";
@@ -91,6 +92,7 @@ export default async function Page({ params }: PageProps<"/cases/[id]">) {
           ))}
         </details>
       )}
+      <Steps steps={view.steps} />
       {view.note && (
         <p role="note" className="about">
           {view.note} <Link href={`/cases/${row.case_id}/contract`}>Read the contract</Link>
