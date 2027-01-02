@@ -13,7 +13,7 @@ The page has three tabs:
   contract clause, the invoice PDF and the log. If the search agent handled the case, it also shows what
   the agent looked up.
 - **Clean, contract not checked:** invoices that match their records. They can be approved from the list.
-- **Done:** the cases that are posted, closed or rejected.
+- **Done:** the cases that are approved, posted, closed or rejected.
 
 If less than the billed total was approved, or the invoice was rejected, the case also shows a draft email
 to the supplier, with a copy button. The page never sends it.

@@ -4,6 +4,7 @@ import type { CaseRow, Status } from "@/lib/api";
 const STATUSES: Record<Status, string> = {
   waiting: "Waiting",
   outdated: "Outdated",
+  approved: "Approved, not posted yet",
   posted: "Posted",
   closed: "Closed, nothing posted",
   rejected: "Rejected",
