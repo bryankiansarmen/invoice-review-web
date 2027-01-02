@@ -19,7 +19,7 @@ export type Answer<T> = { ok: true; data: T } | { ok: false; status: number; mes
 
 export type Tab = "waiting" | "clean" | "done";
 export type Action = "approve" | "edit" | "reject";
-export type Status = "waiting" | "outdated" | "posted" | "closed" | "rejected";
+export type Status = "waiting" | "outdated" | "approved" | "posted" | "closed" | "rejected";
 export type Clause = { clause_id: string; text: string };
 // `text` is set if there are no clauses: orders, receipts, an error, or that nothing was found.
 export type Step = { tool: string; asked: string; clauses: Clause[]; text: string };
